@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Member | BookSphere - Library Management System{% endblock %}
+
+{% block content %}
+<section class="page-toolbar">
+    <div>
+        <h2>Delete Member</h2>
+        <p class="panel-subtitle">Review member details before removing them from the system.</p>
+    </div>
+    <a href="{% url 'library:members' %}" class="btn btn-outline">&larr; Back to Members</a>
+</section>
+
+<section class="panel confirm-panel">
+    <div class="confirm-body">
+        <h3>{{ member.member_name }}</h3>
+        <p class="panel-subtitle">{{ member.email|default:"No email recorded" }}</p>
+
+        <dl class="detail-list">
+            <div>
+                <dt>Member ID</dt>
+                <dd class="mono">#{{ member.member_id }}</dd>
+            </div>
+            <div>
+                <dt>Phone</dt>
+                <dd class="mono">{{ member.phone|default:"—" }}</dd>
+            </div>
+            <div>
+                <dt>Address</dt>
+                <dd>{{ member.address|default:"—" }}</dd>
+            </div>
+            <div>
+                <dt>Join Date</dt>
+                <dd>
+                    {% if member.join_date %}
+                        {{ member.join_date|date:"M d, Y" }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </dd>
+            </div>
+        </dl>
+
+        {% if not can_delete %}
+        <div class="alert alert-danger" role="alert">
+            {% if active_loan_count > 0 %}
+                <strong>Cannot Delete:</strong> This member currently has {{ active_loan_count }} borrowed book(s) that have not been returned.
+            {% else %}
+                <strong>Cannot Delete:</strong> This member has {{ total_loan_count }} historical loan record(s) in the database.
+            {% endif %}
+        </div>
+        <div class="form-actions">
+            <a href="{% url 'library:members' %}" class="btn btn-primary">Return to Members</a>
+        </div>
+        {% else %}
+        <div class="alert alert-warning" role="alert">
+            Are you sure you want to permanently delete member <strong>{{ member.member_name }}</strong>? This action cannot be undone.
+        </div>
+        <form method="post" class="form-actions">
+            {% csrf_token %}
+            <a href="{% url 'library:members' %}" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        </form>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Book | BookSphere - Library Management System{% endblock %}
+
+{% block content %}
+<section class="page-toolbar">
+    <div>
+        <h2>Delete Book</h2>
+        <p class="panel-subtitle">Review book details before removing it from the catalog.</p>
+    </div>
+    <a href="{% url 'library:books' %}" class="btn btn-outline">&larr; Back to Books</a>
+</section>
+
+<section class="panel confirm-panel">
+    <div class="confirm-body">
+        <h3>{{ book.title }}</h3>
+        <p class="panel-subtitle">by {{ book.author }}</p>
+
+        <dl class="detail-list">
+            <div>
+                <dt>Book ID</dt>
+                <dd class="mono">#{{ book.book_id }}</dd>
+            </div>
+            <div>
+                <dt>Category</dt>
+                <dd>{{ book.category|default:"—" }}</dd>
+            </div>
+            <div>
+                <dt>ISBN</dt>
+                <dd class="mono">{{ book.isbn|default:"—" }}</dd>
+            </div>
+            <div>
+                <dt>Copies</dt>
+                <dd>{{ book.available_copies|default:0 }} available / {{ book.total_copies|default:0 }} total</dd>
+            </div>
+        </dl>
+
+        {% if not can_delete %}
+        <div class="alert alert-danger" role="alert">
+            {% if active_loan_count > 0 %}
+                <strong>Cannot Delete:</strong> {{ active_loan_count }} copy/copies of this book are currently borrowed.
+            {% else %}
+                <strong>Cannot Delete:</strong> This book has {{ total_loan_count }} historical loan record(s) in the database.
+            {% endif %}
+        </div>
+        <div class="form-actions">
+            <a href="{% url 'library:books' %}" class="btn btn-primary">Return to Books</a>
+        </div>
+        {% else %}
+        <div class="alert alert-warning" role="alert">
+            Are you sure you want to permanently delete <strong>{{ book.title }}</strong>? This action cannot be undone.
+        </div>
+        <form method="post" class="form-actions">
+            {% csrf_token %}
+            <a href="{% url 'library:books' %}" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        </form>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

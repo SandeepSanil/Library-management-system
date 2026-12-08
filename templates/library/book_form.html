@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} | BookSphere - Library Management System{% endblock %}
+
+{% block content %}
+<section class="page-toolbar">
+    <div>
+        <h2>{{ page_title }}</h2>
+        <p class="panel-subtitle">
+            {% if is_edit %}
+                Update details and copy counts for this catalog book.
+            {% else %}
+                Enter the details below to add a new book to the library catalog.
+            {% endif %}
+        </p>
+    </div>
+    <a href="{% url 'library:books' %}" class="btn btn-outline">&larr; Back to Books</a>
+</section>
+
+<section class="panel form-panel">
+    <form method="post" novalidate class="entity-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger" role="alert">
+            {% for error in form.non_field_errors %}
+                <div>{{ error }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="{{ form.title.id_for_label }}" class="form-label">
+                    Title <span class="required-mark">*</span>
+                </label>
+                {{ form.title }}
+                {% for error in form.title.errors %}
+                <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.author.id_for_label }}" class="form-label">
+                    Author <span class="required-mark">*</span>
+                </label>
+                {{ form.author }}
+                {% for error in form.author.errors %}
+                <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.category.id_for_label }}" class="form-label">Category</label>
+                {{ form.category }}
+                {% for error in form.category.errors %}
+                <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.isbn.id_for_label }}" class="form-label">ISBN</label>
+                {{ form.isbn }}
+                <small class="field-hint">Optional, must be unique if provided.</small>
+                {% for error in form.isbn.errors %}
+                <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.publisher.id_for_label }}" class="form-label">Publisher</label>
+                {{ form.publisher }}
+                {% for error in form.publisher.errors %}
+                <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.publication_year.id_for_label }}" class="form-label">Publication Year</label>
+                {{ form.publication_year }}
+                {% for error in form.publication_year.errors %}
+                <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.total_copies.id_for_label }}" class="form-label">
+                    Total Copies <span class="required-mark">*</span>
+                </label>
+                {{ form.total_copies }}
+                {% for error in form.total_copies.errors %}
+                <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.available_copies.id_for_label }}" class="form-label">
+                    Available Copies <span class="required-mark">*</span>
+                </label>
+                {{ form.available_copies }}
+                <small class="field-hint">Cannot exceed total copies.</small>
+                {% for error in form.available_copies.errors %}
+                <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a href="{% url 'library:books' %}" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

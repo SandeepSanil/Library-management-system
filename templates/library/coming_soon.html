@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} | BookSphere - Library Management System{% endblock %}
+
+{% block content %}
+<section class="panel placeholder-panel">
+    <div class="placeholder-badge">Upcoming Stage</div>
+    <h2>{{ page_title }}</h2>
+    <p class="placeholder-subtitle">{{ subtitle }}</p>
+    <p class="placeholder-note">{{ stage_note }}</p>
+    <a href="{% url 'library:dashboard' %}" class="btn btn-primary">Back to Dashboard</a>
+</section>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Books | BookSphere - Library Management System{% endblock %}
+
+{% block content %}
+{% if error_message %}
+<div class="alert alert-danger" role="alert">
+    <strong>Database Error:</strong> {{ error_message }}
+</div>
+{% endif %}
+
+<section class="page-toolbar">
+    <div>
+        <h2>Book Catalog</h2>
+        <p class="panel-subtitle">
+            Showing {{ books|length }} book{{ books|length|pluralize }} &middot; {{ total_available }} total cop{{ total_available|pluralize:"y,ies" }} available
+        </p>
+    </div>
+    <a href="{% url 'library:book_create' %}" class="btn btn-primary">+ Add New Book</a>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <form method="get" action="{% url 'library:books' %}" class="search-bar-form">
+            <input
+                type="search"
+                name="q"
+                value="{{ query }}"
+                class="search-input search-input-lg"
+                placeholder="Search by title, author, or category..."
+                aria-label="Search books by title, author, or category"
+            >
+            <select name="category" class="form-select" aria-label="Filter by category">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if selected_category|lower == cat|lower %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">Search</button>
+            {% if query or selected_category %}
+            <a href="{% url 'library:books' %}" class="btn btn-outline btn-sm">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title &amp; Author</th>
+                    <th>Category</th>
+                    <th>ISBN</th>
+                    <th>Publisher &amp; Year</th>
+                    <th>Available Copies</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                <tr>
+                    <td class="mono">#{{ book.book_id }}</td>
+                    <td>
+                        <div class="cell-primary">{{ book.title }}</div>
+                        <div class="cell-secondary">{{ book.author }}</div>
+                    </td>
+                    <td>
+                        {% if book.category %}
+                            <span class="category-chip">{{ book.category }}</span>
+                        {% else %}
+                            <span class="muted">&mdash;</span>
+                        {% endif %}
+                    </td>
+                    <td class="mono">{{ book.isbn|default:"—" }}</td>
+                    <td>
+                        <div class="cell-primary">{{ book.publisher|default:"—" }}</div>
+                        {% if book.publication_year %}
+                        <div class="cell-secondary">{{ book.publication_year }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% with avail=book.available_copies|default:0 total=book.total_copies|default:0 %}
+                            {% if avail > 1 %}
+                                <span class="badge badge-returned">{{ avail }} / {{ total }} available</span>
+                            {% elif avail == 1 %}
+                                <span class="badge badge-borrowed">1 / {{ total }} available</span>
+                            {% else %}
+                                <span class="badge badge-overdue">0 / {{ total }} available</span>
+                            {% endif %}
+                        {% endwith %}
+                    </td>
+                    <td class="text-right">
+                        <div class="action-group">
+                            <a href="{% url 'library:book_edit' book.book_id %}" class="btn btn-outline btn-xs">Edit</a>
+                            <a href="{% url 'library:book_delete' book.book_id %}" class="btn btn-danger-outline btn-xs">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="empty-state">
+                        {% if query or selected_category %}
+                            No books matched your search criteria. <a href="{% url 'library:books' %}" class="text-link">Reset filters</a>.
+                        {% else %}
+                            No books found in the catalog. <a href="{% url 'library:book_create' %}" class="text-link">Add your first book</a>.
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

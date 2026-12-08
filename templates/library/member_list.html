@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Members | BookSphere - Library Management System{% endblock %}
+
+{% block content %}
+{% if error_message %}
+<div class="alert alert-danger" role="alert">
+    <strong>Database Error:</strong> {{ error_message }}
+</div>
+{% endif %}
+
+<section class="page-toolbar">
+    <div>
+        <h2>Library Members</h2>
+        <p class="panel-subtitle">
+            Showing {{ members|length }} registered member{{ members|length|pluralize }}
+        </p>
+    </div>
+    <a href="{% url 'library:member_create' %}" class="btn btn-primary">+ Register New Member</a>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <form method="get" action="{% url 'library:members' %}" class="search-bar-form">
+            <input
+                type="search"
+                name="q"
+                value="{{ query }}"
+                class="search-input search-input-lg"
+                placeholder="Search by name, email, phone, or address..."
+                aria-label="Search members"
+            >
+            <button type="submit" class="btn btn-primary btn-sm">Search</button>
+            {% if query %}
+            <a href="{% url 'library:members' %}" class="btn btn-outline btn-sm">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Member Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>Join Date</th>
+                    <th>Active Loans</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in members %}
+                <tr>
+                    <td class="mono">#{{ member.member_id }}</td>
+                    <td>
+                        <div class="cell-primary">{{ member.member_name }}</div>
+                    </td>
+                    <td>{{ member.email|default:"—" }}</td>
+                    <td class="mono">{{ member.phone|default:"—" }}</td>
+                    <td>{{ member.address|default:"—" }}</td>
+                    <td>
+                        {% if member.join_date %}
+                            {{ member.join_date|date:"M d, Y" }}
+                        {% else %}
+                            <span class="muted">&mdash;</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if member.active_loan_count > 0 %}
+                            <span class="badge badge-borrowed">{{ member.active_loan_count }} borrowed</span>
+                        {% else %}
+                            <span class="badge badge-returned">None</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-right">
+                        <div class="action-group">
+                            <a href="{% url 'library:member_edit' member.member_id %}" class="btn btn-outline btn-xs">Edit</a>
+                            <a href="{% url 'library:member_delete' member.member_id %}" class="btn btn-danger-outline btn-xs">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="empty-state">
+                        {% if query %}
+                            No members matched "{{ query }}". <a href="{% url 'library:members' %}" class="text-link">Show all members</a>.
+                        {% else %}
+                            No members registered yet. <a href="{% url 'library:member_create' %}" class="text-link">Register your first member</a>.
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

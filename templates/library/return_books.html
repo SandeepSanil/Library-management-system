@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} | BookSphere - Library Management System{% endblock %}
+
+{% block content %}
+{% if error_message %}
+<div class="alert alert-danger" role="alert">
+    <strong>Database Error:</strong> {{ error_message }}
+</div>
+{% endif %}
+
+<section class="page-toolbar">
+    <div>
+        <h2>{{ page_title }}</h2>
+        <p class="panel-subtitle">Review active loans and record returned books.</p>
+    </div>
+    <a href="{% url 'library:loan_history' %}" class="btn btn-outline">View Loan History</a>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h3>Active Loans</h3>
+            <p class="panel-subtitle">Returning a book updates the loan and available copy count together.</p>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Loan ID</th>
+                    <th>Book</th>
+                    <th>Member</th>
+                    <th>Issue Date</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for loan in active_loans %}
+                <tr>
+                    <td class="mono">#{{ loan.loan_id }}</td>
+                    <td>
+                        {% if loan.book %}
+                            <div class="cell-primary">{{ loan.book.title }}</div>
+                            <div class="cell-secondary">{{ loan.book.author }}</div>
+                        {% else %}
+                            <span class="muted">Book not linked</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if loan.member %}
+                            {{ loan.member.member_name }}
+                        {% else %}
+                            <span class="muted">Member not linked</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ loan.issue_date|date:"M d, Y" }}</td>
+                    <td>
+                        {% if loan.due_date < today %}
+                            <span class="badge badge-overdue">{{ loan.due_date|date:"M d, Y" }} - Overdue</span>
+                        {% else %}
+                            {{ loan.due_date|date:"M d, Y" }}
+                        {% endif %}
+                    </td>
+                    <td><span class="badge badge-borrowed">Borrowed</span></td>
+                    <td>
+                        <form method="post" action="{% url 'library:loan_return' loan.loan_id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-sm">Record Return</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="empty-state">There are no active loans to return.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
